@@ -9,7 +9,7 @@ shield — prove the strategy before risking real money.
 > executed by this app, and no profits are promised. Never invest money
 > you cannot afford to lose.
 
-**Live demo:** _[add GitHub Pages link after publishing]_
+**Live demo:** https://tufeeq.github.io/meme-momentum-terminal/
 **Data by [CoinGecko](https://www.coingecko.com)** — attribution is shown
 in the app header, footer, and beside every data display.
 

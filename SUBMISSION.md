@@ -12,9 +12,9 @@ Replace every `[INSERT …]` placeholder before submitting.
 
 **Project name:** Meme Momentum Terminal
 
-**Live demo:** [INSERT live app link — GitHub Pages URL]
+**Live demo:** https://tufeeq.github.io/meme-momentum-terminal/
 
-**GitHub repo:** [INSERT public repo link]
+**GitHub repo:** https://github.com/tufeeq/meme-momentum-terminal
 
 **Demo video:** [INSERT ≤3-min video link — YouTube/Loom/X, viewable by anyone with the link] · Video file ready for upload: `meme-momentum-terminal-demo.mp4` (narrated, captioned, under 3 minutes; captured Dec 12, 2026 with live CoinGecko data)
 
@@ -26,7 +26,7 @@ The terminal is built around Solana meme markets: its universe includes Solana-n
 
 **Built during the hackathon:** The project was started and built Dec 12–15, 2026, during the Long Tail build window. It is a new project, not a reskin of a Builder Kit recipe.
 
-**Team:** TAG (builder/entrant). Built with AI coding assistance (Muse) using the hackathon's AI tooling approach (CoinGecko MCP/Agent Skill pattern). X: [INSERT TAG's X handle]
+**Team:** TAG (builder/entrant). Built with AI coding assistance (Muse) using the hackathon's AI tooling approach (CoinGecko MCP/Agent Skill pattern). X: (account pending — will add handle before submission)
 
 **Cover note to judges:**
 Hi Long Tail judges — Meme Momentum Terminal is a Solana meme-coin trading desk built Dec 12–15 for the Trading & Financial Markets track. It helps retail traders find momentum (live scores from CoinGecko market data), size positions safely (1.5%/0.5% max-loss guardrails), and manage risk visibly (take-profit ladder, drawdown halt, Scam Shield safety gating) — all in paper trading, so strategies get proven before real money moves. CoinGecko data drives every screen; Solana is the market it trades and the rail its USDC earnings tracker runs on. Happy to walk through the backtest math or the safety-score logic. — TAG
@@ -36,7 +36,7 @@ Hi Long Tail judges — Meme Momentum Terminal is a Solana meme-coin trading des
 ## Demo video script (≤3 minutes)
 
 - **0:00–0:20 Hook:** "Meme coins can do +28,000% in a day — and −60% the same day. Meme Momentum Terminal is how you trade that chaos with rules instead of hope. Everything you'll see is paper trading on live CoinGecko data."
-- **0:20–0:50 Leaderboard:** Show the momentum leaderboard. "PEPE leads today: +28.6% on the week, volume at 12.2% of market cap — that's the heat our score is built from." Point at the score inputs (24h/7d, vol/mcap, RSI) and the CoinGecko attribution.
+- **0:20–0:50 Leaderboard:** Show the momentum leaderboard. "PEPE is up about nineteen percent this week, with volume near twelve percent of its market cap — that's the heat our score is built from." (Capture-time figures, Dec 12, 2026: PEPE +19.5% 7d, 11.9% vol/mcap heat, momentum 75, Heating Up.) Point at the score inputs (24h/7d, vol/mcap, RSI) and the CoinGecko attribution.
 - **0:50–1:20 Coin detail + Scam Shield:** Open PEPE, show the chart, then a scout coin. "Before the bot touches a small coin, the Scam Shield checks liquidity, holder concentration and mint authority. Under 50% safety — no trade. That's how you dodge rug pulls."
 - **1:20–2:00 Meme Bot run:** Click "Run Meme Bot." Show trades executing with reasons logged, the take-profit ladder, and the guardrails (max $150 loss per core trade on $10k). If no coin qualifies, show the bot correctly waiting — discipline is the feature.
 - **2:00–2:30 Backtest:** Run the RSI-momentum backtest vs buy-and-hold. "Numbers are right, risk is visible: win rate, max drawdown, fees included. We don't promise profits — we show you the evidence."
@@ -46,7 +46,7 @@ Hi Long Tail judges — Meme Momentum Terminal is a Solana meme-coin trading des
 
 Post 1: "Building for #LongTail: a risk-first meme-coin trading desk on Solana. Live momentum scores from @coingecko_api data, paper trading, backtests, and a scam shield that refuses sketchy tokens. Prove the strategy before risking a dollar. @superteam"
 
-Post 2: "Meme Momentum Terminal is live for Long Tail (Trading track). Momentum leaderboard, a paper Meme Bot with a take-profit ladder, and guardrails that cap loss per trade. Demo 👇 [INSERT link] @coingecko_api @superteam"
+Post 2: "Meme Momentum Terminal is live for Long Tail (Trading track). Momentum leaderboard, a paper Meme Bot with a take-profit ladder, and guardrails that cap loss per trade. Demo 👇 https://tufeeq.github.io/meme-momentum-terminal/ @coingecko_api @superteam"
 
 ---
 
@@ -59,8 +59,8 @@ Post 2: "Meme Momentum Terminal is live for Long Tail (Trading track). Momentum 
 **Dec 13–14:**
 - [ ] Create the public GitHub repo and upload this package (see README setup).
 - [ ] Enable GitHub Pages (Settings → Pages → deploy from `main`, root) and confirm the live link loads with live CoinGecko data.
-- [ ] Capture the 4 screenshots per `screenshots/README.md`; add them to the README.
-- [ ] Record the ≤3-min demo video from the script above; upload (YouTube unlisted / Loom / X) and confirm anyone-with-link can view it.
+- [x] Capture the 4 screenshots per `screenshots/README.md`; add them to the README. *(Done Dec 12, 2026 — live CoinGecko data, embedded in README.)*
+- [ ] Record the ≤3-min demo video from the script above; upload (YouTube unlisted / Loom / X) and confirm anyone-with-link can view it. *(Video file produced: `meme-momentum-terminal-demo.mp4`, narrated + captioned, ~2:04 — upload still needed.)*
 - [ ] Post the build-in-public X posts tagging @coingecko_api and @superteam.
 - [ ] Confirm your region is eligible under the listing FAQ / Superteam Earn terms.
 - [ ] Optional: add a small SOL balance (~$2–5) to the wallet so it's ready to move USDC later (receiving works without it).
