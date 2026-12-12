@@ -144,6 +144,14 @@ bot correctly waited: no coin met entry rules within guardrails):
 └── screenshots/        # screenshot capture guide
 ```
 
+## The Playbook behind this terminal
+
+**[The Meme Momentum Playbook](https://tagmomentum.gumroad.com/l/meme-momentum-playbook)**
+by TAG — the 25-page guide this terminal implements: the Momentum Score
+formula, four entry signals, the take-profit ladder with honest math,
+position sizing, the Scam Shield checklist, and a 30-day paper-trading
+challenge.
+
 ## Built during Long Tail (Dec 1–15, 2026)
 
 New project built Dec 12–15, 2026 for the CoinGecko × Superteam
