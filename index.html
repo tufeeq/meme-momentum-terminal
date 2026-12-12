@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meme Momentum Terminal — Risk-First Solana Meme Trading Desk</title>
+<meta name="description" content="Live meme-coin momentum scoring, paper trading, backtests and a scam-safety shield. Data by CoinGecko. Simulation only — not financial advice.">
+<style>
+:root{--bg:#070b12;--panel:#0d1420;--panel2:#111a2a;--line:#1e2a3f;--text:#e8eef7;--muted:#93a4bc;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--accent:#38bdf8;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent)}header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0d1420,#0a1a14)}
+h1{margin:0;font-size:22px}h1 span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin-top:4px;max-width:760px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.badge.live{color:var(--green);border-color:var(--green)}.badge.stale{color:var(--amber);border-color:var(--amber)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:16px}.card h3{margin:14px 0 6px;font-size:14px}
+.small{font-size:12px;color:var(--muted);line-height:1.55}.attr{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+tr.row{cursor:pointer}tr.row:hover{background:var(--panel2)}tr.sel{background:#132238}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;min-width:70px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green))}
+.sig{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.sig.breakout{color:#052e16;background:var(--green);border-color:var(--green);font-weight:700}.sig.heating{color:var(--green);border-color:var(--green)}.sig.overheated{color:#450a0a;background:var(--amber);border-color:var(--amber);font-weight:700}.sig.cooling{color:var(--muted)}
+button{background:var(--green);color:#04150a;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
+button.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:var(--red);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.rowflex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{font-size:20px;display:block}.kpi span{font-size:11px;color:var(--muted)}
+canvas{width:100%;height:220px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.log{max-height:260px;overflow:auto;font-size:12px;line-height:1.6}.log div{border-bottom:1px solid var(--line);padding:5px 0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0}.check input{margin-top:2px}
+footer{padding:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.7;max-width:1180px;margin:0 auto}
+code{background:var(--panel2);padding:1px 5px;border-radius:5px;word-break:break-all}
+@media(max-width:640px){table{font-size:11px}th,td{padding:5px 3px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Meme <span>Momentum</span> Terminal</h1>
+    <div class="sub">A risk-first trading desk for Solana meme coins: live momentum scoring, paper trading at real prices, strategy backtests, and a scam-safety shield — prove the strategy before risking real money.</div>
+  </div>
+  <div class="rowflex">
+    <span class="badge" id="dataBadge">loading…</span>
+    <span class="badge">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a></span>
+    <button class="alt" id="refreshBtn">Refresh prices</button>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><span>Paper portfolio value</span><b id="kpiValue">—</b></div>
+      <div class="kpi"><span>Cash</span><b id="kpiCash">—</b></div>
+      <div class="kpi"><span>P/L vs $10,000 start</span><b id="kpiPnl">—</b></div>
+      <div class="kpi"><span>Open positions</span><b id="kpiPos">—</b></div>
+      <div class="kpi"><span>Bot status</span><b id="kpiBot" style="font-size:14px">idle</b></div>
+    </div>
+    <p class="small">Simulation with virtual money. No real trades are executed. Momentum &amp; safety scores are <b>computed by Meme Momentum Terminal</b> from CoinGecko data — they are not CoinGecko fields.</p>
+    <div class="rowflex">
+      <button id="botBtn">▶ Run Meme Bot (paper)</button>
+      <button class="alt" id="rebalanceBtn">Apply model allocation</button>
+      <button class="alt" id="resetBtn">Reset portfolio</button>
+    </div>
+    <div class="log" id="botLog" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Momentum Leaderboard <span class="attr">· prices: Data by CoinGecko · scores computed by this app</span></h2>
+    <p class="small">Score = 24h/7d change + volume/market-cap heat + RSI(14), clamped 0–100. Signals: Breakout / Heating Up / Watching / Cooling / Overheated (RSI &gt; 75). Click a coin for detail. <span id="updatedAt"></span></p>
+    <div style="overflow-x:auto"><table id="board"><thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th><th>Vol/Mcap heat</th><th>RSI</th><th>Momentum</th><th>Signal</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="detailTitle">Coin detail</h2>
+      <p class="small" id="detailStats">Select a coin above.</p>
+      <canvas id="priceChart" width="640" height="220"></canvas>
+      <p class="attr">Chart data: CoinGecko market_chart (90 days). Data by CoinGecko.</p>
+      <h3>Paper trade</h3>
+      <div class="rowflex">
+        <input id="tradeUsd" type="number" value="250" min="10" step="10" style="width:110px" aria-label="USD amount">
+        <button id="buyBtn">Buy</button>
+        <button class="danger" id="sellBtn">Sell</button>
+        <span class="small">0.1% simulated fee · live price</span>
+      </div>
+      <h3>Position-size calculator</h3>
+      <div class="rowflex">
+        <label class="small">Risk % <input id="riskPct" type="number" value="1.5" step="0.1" style="width:70px"></label>
+        <label class="small">Stop % <input id="stopPct" type="number" value="15" step="1" style="width:70px"></label>
+        <button class="alt" id="sizeBtn">Calculate</button>
+      </div>
+      <p class="small" id="sizeOut"></p>
+    </div>
+
+    <div class="card">
+      <h2>Scam Shield <span class="attr">· safety score computed by this app</span></h2>
+      <p class="small">Check what you can verify for the selected coin. The Meme Bot refuses scout coins scoring under 50%. Meme coins are extremely volatile and most new ones go to zero — this checklist is how you dodge rug pulls, honeypots and copycat tickers.</p>
+      <div id="scamChecks"></div>
+      <p><b>Safety Score: <span id="safetyScore">—</span></b> <span class="small" id="safetyNote"></span></p>
+      <h3>Risk guardrails (enforced by the bot)</h3>
+      <p class="small">Max loss per core trade 1.5% of portfolio · scout trades 0.5% · stops −15% core / −30% scout · take-profit ladder +50%/+100% then 25% trailing stop · 48h scout time stop · 5% daily-loss halt · −20% drawdown pause · max 5 open positions.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Paper Portfolio &amp; Trade Log</h2>
+      <div style="overflow-x:auto"><table id="holdings"><thead><tr><th>Coin</th><th>Qty</th><th>Avg cost</th><th>Price</th><th>Value</th><th>P/L</th></tr></thead><tbody></tbody></table></div>
+      <h3>Trades (newest first)</h3>
+      <div class="log" id="tradeLog"></div>
+    </div>
+
+    <div class="card">
+      <h2>Backtester <span class="attr">· historical data: CoinGecko</span></h2>
+      <div class="rowflex">
+        <select id="btStrategy"><option value="rsi">RSI Momentum</option><option value="dca">Dollar-Cost Averaging</option><option value="ma">MA Crossover (9/21)</option></select>
+        <label class="small">Capital $ <input id="btCapital" type="number" value="1000" step="100" style="width:90px"></label>
+        <button id="btBtn">Run backtest (90d)</button>
+      </div>
+      <p class="small" id="btOut">Runs on the selected coin's CoinGecko 90-day series vs buy-and-hold. 0.1% fee per trade included. Past performance does not predict future results.</p>
+      <canvas id="btChart" width="640" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Solana Payout Wallet (read-only)</h2>
+      <p class="small">Public address only — this app never asks for a seed phrase or private key. Never enter one anywhere.</p>
+      <p><code id="walletAddr">EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs</code></p>
+      <div class="rowflex">
+        <button class="alt" id="copyWallet">Copy address</button>
+        <a href="https://solscan.io/account/EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs" target="_blank" rel="noopener"><button class="alt">View on Solscan</button></a>
+        <button id="checkWallet">Verify on Solana</button>
+      </div>
+      <p class="small" id="walletOut">USDC mint (Circle): <code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code>. “Verify” reads SOL + USDC balances from public Solana RPC — read-only, no signing.</p>
+      <h3>USDC earnings tracker</h3>
+      <div class="rowflex">
+        <input id="earnUsd" type="number" value="100" min="1" style="width:90px" aria-label="USDC earned">
+        <input id="earnSrc" type="text" placeholder="Source (e.g. Superteam bounty)" style="flex:1;min-width:160px">
+        <button class="alt" id="earnBtn">Log earning</button>
+      </div>
+      <p class="small" id="earnOut"></p>
+    </div>
+
+    <div class="card">
+      <h2>30-Day Paper Challenge</h2>
+      <p class="small">Beat holding DOGE, keep max drawdown under 25%, log 15+ trades with reasons, and recover your initial stake via the take-profit ladder on at least 2 trades. Prove it on paper — then decide about real money.</p>
+      <div id="challenge"></div>
+      <h3>About this data</h3>
+      <p class="small">Market data (prices, 24h/7d changes, market caps, volumes, sparklines, historical series) comes from the <b>CoinGecko API</b>. Momentum scores, safety scores, backtests and simulated trading decisions are computed by Meme Momentum Terminal and labeled as such. Solana usage: Solana-native meme universe (BONK, WIF, POPCAT, BOME, MEW), Solana wallet verification via public RPC, and USDC-on-Solana earnings tracking.</p>
+    </div>
+  </div>
+</main>
+<footer>
+  <div>Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · Built Dec 12–15, 2026 for <b>Long Tail</b> (CoinGecko × Superteam), Trading &amp; Financial Markets track.</div>
+  <div>Simulation and education only — not financial advice. Meme coins are extremely volatile and most new ones go to zero. No real trades are executed by this app, and no profits are promised. Never invest money you cannot afford to lose.</div>
+</footer>
+<script>
+"use strict";
+/* Optional: paste your own CoinGecko API key here locally. Never commit a real key. */
+const COINGECKO_API_KEY = "";
+const API = "https://api.coingecko.com/api/v3";
+const RPC = "https://api.mainnet-beta.solana.com";
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const WALLET = "EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs";
+const FEE = 0.001, START_CASH = 10000;
+const COINS = [
+ {id:"pepe",sym:"PEPE",name:"Pepe",tier:"core"},{id:"dogecoin",sym:"DOGE",name:"Dogecoin",tier:"core"},
+ {id:"shiba-inu",sym:"SHIB",name:"Shiba Inu",tier:"core"},{id:"bonk",sym:"BONK",name:"Bonk",tier:"core"},
+ {id:"dogwifcoin",sym:"WIF",name:"dogwifhat",tier:"core"},{id:"floki",sym:"FLOKI",name:"Floki",tier:"core"},
+ {id:"pudgy-penguins",sym:"PENGU",name:"Pudgy Penguins",tier:"core"},
+ {id:"popcat",sym:"POPCAT",name:"Popcat",tier:"scout"},{id:"book-of-meme",sym:"BOME",name:"Book of Meme",tier:"scout"},
+ {id:"cat-in-a-dogs-world",sym:"MEW",name:"cat in a dogs world",tier:"scout"},
+ {id:"bitcoin",sym:"BTC",name:"Bitcoin",tier:"major"},{id:"ethereum",sym:"ETH",name:"Ethereum",tier:"major"},
+ {id:"solana",sym:"SOL",name:"Solana",tier:"major"}
+];
+const SEED = [ // model allocation placed Dec 12, 2026 (paper)
+ {id:"pepe",usd:2000,price:0.00000354},{id:"dogecoin",usd:1500,price:0.04771774},
+ {id:"shiba-inu",usd:1000,price:0.00000322},{id:"bonk",usd:750,price:0.0000019},
+ {id:"dogwifcoin",usd:750,price:0.112629},{id:"floki",usd:500,price:0.00001414},
+ {id:"pudgy-penguins",usd:500,price:0.00320689}
+];
+/* Fallback snapshot (Dec 12, 2026) used only if the live API is rate-limited. Labeled stale in UI. */
+const FALLBACK = {
+ pepe:{price:0.00000354,c24:-1.22,c7:19.52,mcap:1520000000,vol:185100000},
+ dogecoin:{price:0.04771774,c24:1.52,c7:9.59,mcap:7520000000,vol:284500000},
+ "shiba-inu":{price:0.00000322,c24:-0.12,c7:10.53,mcap:1910000000,vol:33000000},
+ bonk:{price:0.0000019,c24:1.13,c7:11.11,mcap:134000000,vol:340000},
+ dogwifcoin:{price:0.112629,c24:-2.05,c7:-0.26,mcap:111000000,vol:507000},
+ floki:{price:0.00001414,c24:0.13,c7:5.91,mcap:135000000,vol:900000},
+ "pudgy-penguins":{price:0.00320689,c24:-1.10,c7:-3.79,mcap:203000000,vol:1250000},
+ popcat:{price:0.02455407,c24:-1.29,c7:17.31,mcap:24000000,vol:300000},
+ "book-of-meme":{price:0.00040213,c24:0.92,c7:11.48,mcap:29000000,vol:571000},
+ "cat-in-a-dogs-world":{price:0.00025292,c24:2.63,c7:7.08,mcap:22000000,vol:200000},
+ bitcoin:{price:47759,c24:2.44,c7:10.4,mcap:964000000000,vol:19610000000},
+ ethereum:{price:1463.51,c24:1.52,c7:11.5,mcap:179000000000,vol:5390000000},
+ solana:{price:57.64,c24:2.63,c7:3.8,mcap:34300000000,vol:2570000000}
+};
+const SCAM_ITEMS = [
+ ["liquidity","Liquidity above $50k (check pool depth)"],
+ ["lp","LP locked or burned"],
+ ["mint","Mint & freeze authority revoked (Solana)"],
+ ["holders","Top 10 holders under 30% of supply"],
+ ["honeypot","No honeypot / sell-block flags"],
+ ["verified","Contract verified / listed on CoinGecko"],
+ ["exchange","Trades on a major exchange"],
+ ["social","Real community (not just bot followers)"]
+];
+const CORE_DEFAULT_CHECKS = {liquidity:true,lp:true,mint:true,holders:true,honeypot:true,verified:true,exchange:true,social:true};
+let market = {}; let selected = "pepe"; let stale = false; let historyCache = {};
+function freshState(){
+  const holdings = {}; const trades = [];
+  SEED.forEach(s=>{ const fee=s.usd*FEE; holdings[s.id]={qty:(s.usd-fee)/s.price,avgCost:s.price,entryTime:Date.now(),peak:s.price,stage:0,initialUsd:s.usd};
+    trades.push({t:Date.now(),id:s.id,side:"buy",usd:s.usd,price:s.price,fee,reason:"Model allocation (Aggressive Meme Momentum)"}); });
+  const scam={}; COINS.forEach(c=>{ scam[c.id]= c.tier==="core" ? Object.assign({},CORE_DEFAULT_CHECKS) : {}; });
+  return {cash:3000,holdings,trades:trades.reverse(),scam,earnings:[],dayKey:new Date().toDateString(),dayStartValue:START_CASH,ladderWins:0};
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem("mmt_state_v1")) || freshState(); }catch(e){ S = freshState(); }
+function save(){ try{ localStorage.setItem("mmt_state_v1",JSON.stringify(S)); }catch(e){} }
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fmtUsd(v){ if(v==null||isNaN(v))return"—"; if(Math.abs(v)>=1e9)return"$"+(v/1e9).toFixed(2)+"B"; if(Math.abs(v)>=1e6)return"$"+(v/1e6).toFixed(1)+"M"; return "$"+v.toLocaleString(undefined,{maximumFractionDigits:2}); }
+function fmtPrice(p){ if(p==null||isNaN(p))return"—"; if(p>=100)return"$"+p.toLocaleString(undefined,{maximumFractionDigits:2}); if(p>=1)return"$"+p.toFixed(3); if(p>=0.01)return"$"+p.toFixed(4); return "$"+p.toFixed(8).replace(/0+$/,"").replace(/\.$/,""); }
+function fmtPct(v){ if(v==null||isNaN(v))return"—"; return (v>=0?"+":"")+v.toFixed(1)+"%"; }
+function pctCls(v){ return v>=0?"up":"down"; }
+function coinById(id){ return COINS.find(c=>c.id===id); }
+function rsi(prices,period){ period=period||14; if(!prices||prices.length<period+2)return 50; let g=0,l=0; for(let i=prices.length-period;i<prices.length;i++){ const d=prices[i]-prices[i-1]; if(d>0)g+=d; else l-=d; } if(l===0)return 100; const rs=(g/period)/(l/period); return 100-100/(1+rs); }
+function scoreOf(m){ const heat=m.mcap? (m.vol/m.mcap*100):0; let s=50 + clamp(m.c7||0,-30,40)*0.7 + clamp(m.c24||0,-15,20)*1.1 + Math.min(heat,15)*1.3 + ((m.rsi||50)-50)*0.18; return Math.round(clamp(s,0,100)); }
+function signalOf(m){ const s=m.score; if((m.rsi||50)>75||(m.c24||0)>50)return["Overheated","overheated"]; if(s>=75&&(m.c24||0)>3)return["Breakout","breakout"]; if(s>=65)return["Heating Up","heating"]; if(s>=45)return["Watching",""]; if(s>=30)return["Cooling","cooling"]; return["Weak","cooling"]; }
+function safetyOf(id){ const ch=S.scam[id]||{}; const done=SCAM_ITEMS.filter(([k])=>ch[k]).length; return Math.round(done/SCAM_ITEMS.length*100); }
+function portfolioValue(){ let v=S.cash; Object.entries(S.holdings).forEach(([id,h])=>{ const m=market[id]; if(m)v+=h.qty*m.price; }); return v; }
+async function cgFetch(path){
+  const headers={}; if(COINGECKO_API_KEY) headers["x-cg-demo-api-key"]=COINGECKO_API_KEY;
+  const r=await fetch(API+path,{headers}); if(!r.ok) throw new Error("CoinGecko "+r.status); return r.json();
+}
+async function loadMarket(){
+  const ids=COINS.map(c=>c.id).join(",");
+  try{
+    const data=await cgFetch("/coins/markets?vs_currency=usd&ids="+ids+"&price_change_percentage=24h,7d&sparkline=true");
+    market={};
+    data.forEach(d=>{ const spark=(d.sparkline_in_7d&&d.sparkline_in_7d.price)||[];
+      market[d.id]={price:d.current_price,c24:d.price_change_percentage_24h_in_currency,c7:d.price_change_percentage_7d_in_currency,mcap:d.market_cap,vol:d.total_volume,spark}; });
+    COINS.forEach(c=>{ if(!market[c.id]&&FALLBACK[c.id])market[c.id]=Object.assign({spark:[]},FALLBACK[c.id]); });
+    stale=false;
+  }catch(e){
+    market={}; COINS.forEach(c=>{ market[c.id]=Object.assign({spark:[]},FALLBACK[c.id]); }); stale=true;
+  }
+  COINS.forEach(c=>{ const m=market[c.id]; if(m){ m.rsi=rsi(m.spark); m.score=scoreOf(m); } });
+  $("dataBadge").textContent = stale ? "STALE — fallback snapshot (API rate-limited)" : "LIVE · CoinGecko";
+  $("dataBadge").className = "badge "+(stale?"stale":"live");
+  $("updatedAt").textContent = "Updated "+new Date().toLocaleTimeString()+".";
+  renderAll();
+}
+function renderBoard(){
+  const rows=COINS.filter(c=>c.tier!=="major").map(c=>Object.assign({c},market[c.id]||{})).sort((a,b)=>(b.score||0)-(a.score||0));
+  const majors=COINS.filter(c=>c.tier==="major").map(c=>Object.assign({c},market[c.id]||{}));
+  const tb=document.querySelector("#board tbody"); tb.innerHTML="";
+  rows.concat(majors).forEach(m=>{ const sig=signalOf(m); const heat=m.mcap?(m.vol/m.mcap*100):0;
+    const tr=document.createElement("tr"); tr.className="row"+(selected===m.c.id?" sel":"");
+    tr.innerHTML="<td><b>"+m.c.sym+"</b> <span class='small'>"+m.c.name+"</span></td><td>"+fmtPrice(m.price)+"</td>"+
+    "<td class='"+pctCls(m.c24||0)+"'>"+fmtPct(m.c24)+"</td><td class='"+pctCls(m.c7||0)+"'>"+fmtPct(m.c7)+"</td>"+
+    "<td>"+fmtUsd(m.mcap)+"</td><td>"+heat.toFixed(1)+"%</td><td>"+Math.round(m.rsi||50)+"</td>"+
+    "<td><div class='rowflex'><div class='bar'><i style='width:"+(m.score||0)+"%'></i></div><b>"+(m.score||0)+"</b></div></td>"+
+    "<td><span class='sig "+sig[1]+"'>"+sig[0]+"</span></td>";
+    tr.onclick=()=>{ selected=m.c.id; renderAll(); loadChart(); };
+    tb.appendChild(tr); });
+}
+function renderKpis(){
+  const v=portfolioValue(); const pnl=v-START_CASH;
+  $("kpiValue").textContent=fmtUsd(v); $("kpiCash").textContent=fmtUsd(S.cash);
+  $("kpiPnl").innerHTML="<span class='"+pctCls(pnl)+"'>"+(pnl>=0?"+":"−")+fmtUsd(Math.abs(pnl)).slice(0)+" ("+fmtPct(pnl/START_CASH*100)+")</span>";
+  $("kpiPos").textContent=Object.keys(S.holdings).length;
+  renderChallenge(v);
+}
+function renderHoldings(){
+  const tb=document.querySelector("#holdings tbody"); tb.innerHTML="";
+  Object.entries(S.holdings).forEach(([id,h])=>{ const m=market[id]; if(!m)return; const val=h.qty*m.price; const pnl=(m.price/h.avgCost-1)*100;
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td><b>"+coinById(id).sym+"</b></td><td>"+h.qty.toLocaleString(undefined,{maximumFractionDigits:2})+"</td><td>"+fmtPrice(h.avgCost)+"</td><td>"+fmtPrice(m.price)+"</td><td>"+fmtUsd(val)+"</td><td class='"+pctCls(pnl)+"'>"+fmtPct(pnl)+"</td>";
+    tb.appendChild(tr); });
+  if(!Object.keys(S.holdings).length) tb.innerHTML="<tr><td colspan='6' class='small'>No positions. Run the Meme Bot or buy from the leaderboard.</td></tr>";
+  $("tradeLog").innerHTML=S.trades.slice(0,30).map(t=>"<div><b>"+(t.side==="buy"?"BUY":"SELL")+" "+coinById(t.id).sym+"</b> "+fmtUsd(t.usd)+" @ "+fmtPrice(t.price)+" · fee "+fmtUsd(t.fee)+"<br><span class='small'>"+new Date(t.t).toLocaleString()+" — "+t.reason+"</span></div>").join("")||"<div class='small'>No trades yet.</div>";
+}
+function renderDetail(){
+  const c=coinById(selected), m=market[selected]; if(!m)return; const sig=signalOf(m);
+  $("detailTitle").textContent=c.sym+" — "+c.name;
+  $("detailStats").innerHTML="Price <b>"+fmtPrice(m.price)+"</b> · 24h <span class='"+pctCls(m.c24||0)+"'>"+fmtPct(m.c24)+"</span> · 7d <span class='"+pctCls(m.c7||0)+"'>"+fmtPct(m.c7)+"</span> · Market cap "+fmtUsd(m.mcap)+" · 24h volume "+fmtUsd(m.vol)+" · RSI "+Math.round(m.rsi||50)+" · Momentum <b>"+(m.score||0)+"</b> ("+sig[0]+") <span class='attr'>· Data by CoinGecko; score computed by this app</span>";
+  renderScam();
+}
+function renderScam(){
+  const wrap=$("scamChecks"); wrap.innerHTML=""; const ch=S.scam[selected]||{};
+  SCAM_ITEMS.forEach(([k,label])=>{ const d=document.createElement("label"); d.className="check";
+    d.innerHTML="<input type='checkbox' "+(ch[k]?"checked":"")+"> <span>"+label+"</span>";
+    d.querySelector("input").onchange=e=>{ S.scam[selected]=S.scam[selected]||{}; S.scam[selected][k]=e.target.checked; save(); renderScam(); };
+    wrap.appendChild(d); });
+  const s=safetyOf(selected); $("safetyScore").textContent=s+"%";
+  $("safetyNote").textContent = s<50 ? "— bot refuses scout buys below 50%." : "— passes the bot's safety gate.";
+  $("safetyScore").className = s<50?"down":"up";
+}
+function renderChallenge(v){
+  const trades=S.trades.length; const dd=clamp((START_CASH-v)/START_CASH*100,0,100);
+  const items=[
+    ["Log 15+ trades with reasons", Math.min(trades,15)+"/15", trades/15*100],
+    ["Keep drawdown under 25%", "now "+dd.toFixed(1)+"%", 100-dd*4],
+    ["Recover initial stake via ladder on 2 trades", (S.ladderWins||0)+"/2", (S.ladderWins||0)/2*100],
+    ["Beat holding DOGE (check P/L vs DOGE 7d)", "portfolio "+fmtPct((v/START_CASH-1)*100), 50]
+  ];
+  $("challenge").innerHTML=items.map(([t,val,p])=>"<div style='margin:8px 0'><div class='rowflex' style='justify-content:space-between'><span class='small'>"+t+"</span><b class='small'>"+val+"</b></div><div class='bar'><i style='width:"+clamp(p,0,100)+"%'></i></div></div>").join("");
+}
+function renderEarnings(){
+  const tot=S.earnings.reduce((a,e)=>a+e.usd,0);
+  $("earnOut").innerHTML = S.earnings.length ? ("Total logged: <b>"+fmtUsd(tot)+" USDC</b> · 50% investing fund "+fmtUsd(tot*0.5)+" · 30% savings "+fmtUsd(tot*0.3)+" · 20% fun "+fmtUsd(tot*0.2)+"<br>"+S.earnings.slice(0,5).map(e=>fmtUsd(e.usd)+" — "+e.src+" ("+new Date(e.t).toLocaleDateString()+")").join("<br>")) : "No earnings logged yet. Win a bounty, log it here, allocate 50% to your investing fund.";
+}
+function renderAll(){ renderBoard(); renderKpis(); renderHoldings(); renderDetail(); renderEarnings(); }
+function logBot(msg){ const d=document.createElement("div"); d.innerHTML=msg; $("botLog").prepend(d); }
+function doTrade(side,id,usd,reason){
+  const m=market[id]; if(!m||usd<=0)return null; const fee=usd*FEE;
+  if(side==="buy"){ if(usd>S.cash)return null; const qty=(usd-fee)/m.price; S.cash-=usd;
+    const h=S.holdings[id]||{qty:0,avgCost:0,entryTime:Date.now(),peak:m.price,stage:0,initialUsd:0};
+    h.avgCost=(h.avgCost*h.qty+m.price*qty)/(h.qty+qty); h.qty+=qty; h.initialUsd+=usd; h.peak=Math.max(h.peak||0,m.price); S.holdings[id]=h;
+  } else { const h=S.holdings[id]; if(!h)return null; const qty=Math.min(h.qty,usd/m.price); const proceeds=qty*m.price*(1-FEE); S.cash+=proceeds; h.qty-=qty; usd=qty*m.price; if(h.qty<=1e-9)delete S.holdings[id]; }
+  const t={t:Date.now(),id,side,usd,price:m.price,fee,reason}; S.trades.unshift(t); save(); return t;
+}
+function runBot(){
+  $("kpiBot").textContent="running…";
+  const today=new Date().toDateString();
+  if(S.dayKey!==today){ S.dayKey=today; S.dayStartValue=portfolioValue(); }
+  const total=portfolioValue(); let acted=0;
+  if(total<START_CASH*0.8){ logBot("<b class='warn'>Drawdown pause:</b> portfolio is down 20%+ — bot halted for review."); $("kpiBot").textContent="paused (drawdown)"; save(); renderAll(); return; }
+  if(S.dayStartValue && (S.dayStartValue-total)/S.dayStartValue>0.05){ logBot("<b class='warn'>Daily halt:</b> down 5% today — bot stopped for the day."); $("kpiBot").textContent="halted (daily loss)"; save(); renderAll(); return; }
+  // Exits first: ladder, stops, trailing, time stop
+  Object.entries(S.holdings).slice().forEach(([id,h])=>{ const m=market[id]; if(!m)return; const c=coinById(id);
+    h.peak=Math.max(h.peak||0,m.price); const pnl=(m.price/h.avgCost-1)*100; const val=h.qty*m.price;
+    const stopPct = c.tier==="scout"?30:15;
+    if(pnl<=-stopPct){ doTrade("sell",id,val,"Stop-loss hit ("+pnl.toFixed(1)+"%, limit −"+stopPct+"%)"); logBot("Sold <b>"+c.sym+"</b>: stop-loss "+pnl.toFixed(1)+"%"); acted++; return; }
+    if(h.stage===0&&pnl>=50){ doTrade("sell",id,val*0.25,"Take-profit ladder: +50% reached, sold 25%"); h.stage=1; logBot("Ladder: sold 25% of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"%"); acted++; }
+    else if(h.stage===1&&pnl>=100){ doTrade("sell",id,val*0.25,"Take-profit ladder: +100% reached, sold 25% (initial stake recovered)"); h.stage=2; S.ladderWins=(S.ladderWins||0)+1; logBot("Ladder: sold 25% of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"% — initial stake recovered"); acted++; }
+    else if(h.stage>=2&&m.price<h.peak*0.75){ doTrade("sell",id,val,"Trailing stop: 25% below peak"); logBot("Trailing stop exit on <b>"+c.sym+"</b>"); acted++; }
+    else if(c.tier==="scout"&&Date.now()-h.entryTime>48*3600*1000&&pnl<5){ doTrade("sell",id,val,"48h time stop: scout showed no momentum"); logBot("Time-stop exit on scout <b>"+c.sym+"</b>"); acted++; }
+  });
+  // Entries: Heating Up / Breakout only, guardrailed sizing
+  const cands=COINS.filter(c=>c.tier!=="major").map(c=>Object.assign({c},market[c.id]||{}))
+    .filter(m=>{ const s=signalOf(m)[0]; return s==="Heating Up"||s==="Breakout"; })
+    .sort((a,b)=>(b.score||0)-(a.score||0));
+  cands.forEach(m=>{ if(Object.keys(S.holdings).length>=5)return; if(S.holdings[m.c.id])return;
+    if(m.c.tier==="scout"&&safetyOf(m.c.id)<50){ logBot("Skipped scout <b>"+m.c.sym+"</b>: Safety Score "+safetyOf(m.c.id)+"% < 50%"); return; }
+    const stopPct=m.c.tier==="scout"?0.30:0.15; const riskBudget=portfolioValue()*(m.c.tier==="scout"?0.005:0.015);
+    const size=Math.min(S.cash*0.9, riskBudget/stopPct); if(size<25)return;
+    const t=doTrade("buy",m.c.id,size,signalOf(m)[0]+" · momentum "+m.score+" · RSI "+Math.round(m.rsi||50)+" · sized for max "+fmtUsd(riskBudget)+" loss");
+    if(t){ logBot("Bought <b>"+m.c.sym+"</b> "+fmtUsd(size)+" — "+t.reason); acted++; } });
+  if(!acted) logBot("Bot ran: no coin met the entry rules right now (needs Heating Up or Breakout within guardrails). No trades made — discipline over FOMO.");
+  $("kpiBot").textContent="ran "+new Date().toLocaleTimeString()+" · "+acted+" action(s)";
+  save(); renderAll();
+}
+function applyAllocation(){
+  const targets={pepe:0.20,dogecoin:0.15,"shiba-inu":0.10,bonk:0.075,dogwifcoin:0.075,floki:0.05,"pudgy-penguins":0.05};
+  const total=portfolioValue(); let n=0;
+  Object.entries(targets).forEach(([id,w])=>{ const m=market[id]; if(!m)return; const target=total*w; const cur=S.holdings[id]?S.holdings[id].qty*m.price:0; const diff=target-cur;
+    if(diff>25){ if(doTrade("buy",id,Math.min(diff,S.cash),"Rebalance toward "+(w*100)+"% model target"))n++; }
+    else if(diff<-25){ if(doTrade("sell",id,-diff,"Rebalance: trim to "+(w*100)+"% model target"))n++; } });
+  logBot("Model allocation applied: "+n+" paper trade(s). Cash reserve kept for scout entries."); save(); renderAll();
+}
+async function loadChart(){
+  const cvs=$("priceChart"), ctx=cvs.getContext("2d"); const id=selected;
+  let prices=[];
+  if(historyCache[id]) prices=historyCache[id];
+  else{ try{ const d=await cgFetch("/coins/"+id+"/market_chart?vs_currency=usd&days=90"); prices=d.prices.map(p=>p[1]); historyCache[id]=prices; }
+    catch(e){ prices=(market[id]&&market[id].spark)||[]; } }
+  drawLine(ctx,prices,"#38bdf8");
+}
+function drawLine(ctx,series,color,series2){
+  const w=ctx.canvas.width,h=ctx.canvas.height; ctx.clearRect(0,0,w,h);
+  if(!series||series.length<2){ ctx.fillStyle="#93a4bc"; ctx.font="14px sans-serif"; ctx.fillText("No chart data (API rate-limited) — try Refresh.",16,30); return; }
+  const all=series2?series.concat(series2):series; const min=Math.min.apply(null,all),max=Math.max.apply(null,all),pad=(max-min)*0.08||1;
+  function plot(s,col){ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2;
+    s.forEach((v,i)=>{ const x=i/(s.length-1)*(w-16)+8; const y=h-12-((v-min+pad)/((max-min)+2*pad))*(h-30); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); }
+  plot(series,color); if(series2)plot(series2,"#f59e0b");
+  ctx.fillStyle="#93a4bc"; ctx.font="11px sans-serif"; ctx.fillText("High "+fmtPrice(max)+" · Low "+fmtPrice(min),10,14);
+}
+async function runBacktest(){
+  const id=selected, strat=$("btStrategy").value, cap=parseFloat($("btCapital").value)||1000;
+  $("btOut").textContent="Loading CoinGecko history…";
+  let prices=historyCache[id];
+  if(!prices){ try{ const d=await cgFetch("/coins/"+id+"/market_chart?vs_currency=usd&days=90"); prices=d.prices.map(p=>p[1]); historyCache[id]=prices; }
+    catch(e){ prices=(market[id]&&market[id].spark)||[]; } }
+  if(!prices||prices.length<30){ $("btOut").textContent="Not enough history available (API rate-limited). Try again in a minute."; return; }
+  // Downsample to ~daily points (market_chart 90d is hourly)
+  const step=Math.max(1,Math.floor(prices.length/90)); const px=[]; for(let i=0;i<prices.length;i+=step)px.push(prices[i]);
+  let cash=cap, qty=0, trades=0, wins=0, closed=0, entryPx=0; const equity=[];
+  const bhQty=cap/px[0]*(1-FEE); const bhEquity=px.map(p=>bhQty*p);
+  function sma(arr,i,n){ if(i<n-1)return null; let s=0; for(let j=i-n+1;j<=i;j++)s+=arr[j]; return s/n; }
+  for(let i=0;i<px.length;i++){ const p=px[i];
+    if(strat==="dca"){ if(i%7===0&&cash>0){ const amt=Math.min(cash,cap/13); qty+=amt*(1-FEE)/p; cash-=amt; trades++; } }
+    else if(strat==="rsi"){ const r=rsi(px.slice(0,i+1));
+      if(r<35&&cash>0){ qty=cash*(1-FEE)/p; entryPx=p; cash=0; trades++; }
+      else if(r>70&&qty>0){ cash=qty*p*(1-FEE); closed++; if(p>entryPx)wins++; qty=0; trades++; } }
+    else { const f=sma(px,i,9), s=sma(px,i,21), pf=sma(px,i-1,9), ps=sma(px,i-1,21);
+      if(f&&s&&pf&&ps){ if(pf<=ps&&f>s&&cash>0){ qty=cash*(1-FEE)/p; entryPx=p; cash=0; trades++; }
+        else if(pf>=ps&&f<s&&qty>0){ cash=qty*p*(1-FEE); closed++; if(p>entryPx)wins++; qty=0; trades++; } } }
+    equity.push(cash+qty*p); }
+  const finalV=equity[equity.length-1], bhFinal=bhEquity[bhEquity.length-1];
+  let peak=-Infinity, maxDD=0; equity.forEach(v=>{ peak=Math.max(peak,v); maxDD=Math.max(maxDD,(peak-v)/peak*100); });
+  $("btOut").innerHTML="<b>"+coinById(id).sym+"</b> · "+strat.toUpperCase()+" · 90 days · start "+fmtUsd(cap)+"<br>Strategy: <b>"+fmtUsd(finalV)+"</b> ("+fmtPct((finalV/cap-1)*100)+") · Buy &amp; hold: <b>"+fmtUsd(bhFinal)+"</b> ("+fmtPct((bhFinal/cap-1)*100)+")<br>Trades: "+trades+" · Closed win rate: "+(closed?Math.round(wins/closed*100)+"%":"—")+" · Max drawdown: "+maxDD.toFixed(1)+"% · 0.1% fee/trade included. Past performance does not predict future results.";
+  drawLine($("btChart").getContext("2d"),equity,"#22c55e",bhEquity);
+}
+async function rpcCall(method,params){
+  const r=await fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  if(!r.ok)throw new Error("RPC "+r.status); const j=await r.json(); if(j.error)throw new Error(j.error.message||"RPC error"); return j.result;
+}
+async function checkWallet(){
+  $("walletOut").textContent="Querying Solana RPC (read-only)…";
+  try{
+    const bal=await rpcCall("getBalance",[WALLET]);
+    const tas=await rpcCall("getTokenAccountsByOwner",[WALLET,{mint:USDC_MINT},{encoding:"jsonParsed"}]);
+    let usdc=0; (tas.value||[]).forEach(a=>{ usdc+=a.account.data.parsed.info.tokenAmount.uiAmount||0; });
+    $("walletOut").innerHTML="SOL balance: <b>"+(bal.value/1e9).toFixed(4)+" SOL</b> · USDC balance: <b>"+usdc.toFixed(2)+" USDC</b>"+((tas.value||[]).length?"":" · No USDC token account yet — your first USDC receipt creates it automatically.")+"<br><span class='small'>Read-only check via public Solana RPC. Keep a small SOL balance to pay network fees when sending.</span>";
+  }catch(e){ $("walletOut").textContent="RPC check failed ("+e.message+"). The address itself is valid; try again or view it on Solscan."; }
+}
+$("refreshBtn").onclick=loadMarket;
+$("botBtn").onclick=runBot;
+$("rebalanceBtn").onclick=applyAllocation;
+$("resetBtn").onclick=()=>{ if(confirm("Reset paper portfolio to the seeded $10,000 model allocation?")){ S=freshState(); save(); renderAll(); logBot("Portfolio reset to seeded model allocation."); } };
+$("buyBtn").onclick=()=>{ const usd=parseFloat($("tradeUsd").value)||0; const t=doTrade("buy",selected,usd,"Manual paper buy"); logBot(t?("Bought "+coinById(selected).sym+" "+fmtUsd(usd)):"Buy failed: not enough cash."); renderAll(); };
+$("sellBtn").onclick=()=>{ const usd=parseFloat($("tradeUsd").value)||0; const t=doTrade("sell",selected,usd,"Manual paper sell"); logBot(t?("Sold "+coinById(selected).sym+" "+fmtUsd(usd)):"Sell failed: no position."); renderAll(); };
+$("sizeBtn").onclick=()=>{ const total=portfolioValue(); const rp=parseFloat($("riskPct").value)||1.5, sp=parseFloat($("stopPct").value)||15; const risk=total*rp/100; const size=risk/(sp/100);
+  $("sizeOut").innerHTML="On a "+fmtUsd(total)+" portfolio, risking "+rp+"% with a "+sp+"% stop: max position <b>"+fmtUsd(size)+"</b>, max loss <b>"+fmtUsd(risk)+"</b>."; };
+$("btBtn").onclick=runBacktest;
+$("checkWallet").onclick=checkWallet;
+$("copyWallet").onclick=()=>{ if(navigator.clipboard)navigator.clipboard.writeText(WALLET); $("walletOut").textContent="Public address copied. Share only this address — never a seed phrase."; };
+$("earnBtn").onclick=()=>{ const usd=parseFloat($("earnUsd").value)||0; const src=$("earnSrc").value.trim()||"Unspecified"; if(usd>0){ S.earnings.unshift({t:Date.now(),usd,src}); save(); renderEarnings(); } };
+loadMarket().then(loadChart);
+setInterval(loadMarket,60000);
+</script>
+</body>
+</html>
