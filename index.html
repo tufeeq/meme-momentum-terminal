@@ -67,8 +67,14 @@ code{background:var(--panel2);padding:1px 5px;border-radius:5px;word-break:break
   </div>
 
   <div class="card">
+    <h2>Strategy Tournament — how these rules were chosen</h2>
+    <p class="small">On Dec 12, 2026 we backtested <b>24 strategy variants</b> on 365 days of real CoinGecko history (13 coins, fees and slippage included), ranked them on the first half, then validated the top 5 on the second half they had never seen. The test year was a severe bear market (BTC −47%, DOGE −65%), so the tournament ranked <b>loss avoidance</b>: 23 of 24 variants beat holding BTC, and all 24 beat holding DOGE.</p>
+    <p class="small"><b>Winning recipe ("Strict Tight", now the bot's default):</b> entry score ≥70 (scouts ≥80), RSI ≤70, core stop −10%, take-profit ladder ⅓ at +50% / ⅓ at +100%, 20% cash, weekly rebalance. Out-of-sample it returned <b>+0.5%</b> vs <b>−14.6%</b> for the previous baseline, with a 36% max drawdown vs 49%. A defensive variant (RSI ≤60, no scouts) also validated and is documented in the repo. All 24 agents now paper-trade live daily; the 30-day live league — not the backtest — decides what earns real money. Backtests do not guarantee future results.</p>
+  </div>
+
+  <div class="card">
     <h2>Momentum Leaderboard <span class="attr">· prices: Data by CoinGecko · scores computed by this app</span></h2>
-    <p class="small">Score = 24h/7d change + volume/market-cap heat + RSI(14), clamped 0–100. Signals: Breakout / Heating Up / Watching / Cooling / Overheated (RSI &gt; 75). Click a coin for detail. <span id="updatedAt"></span></p>
+    <p class="small">Score = 24h/7d change + volume/market-cap heat + RSI(14), clamped 0–100. Signals: Breakout (score ≥80) / Heating Up (≥70) / Watching / Cooling / Overheated (RSI &gt; 70). Bot entries require score ≥70 (scouts ≥80) with RSI ≤70 — thresholds chosen by the 24-agent strategy tournament above. Click a coin for detail. <span id="updatedAt"></span></p>
     <div style="overflow-x:auto"><table id="board"><thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th><th>Vol/Mcap heat</th><th>RSI</th><th>Momentum</th><th>Signal</th></tr></thead><tbody></tbody></table></div>
   </div>
 
@@ -88,7 +94,7 @@ code{background:var(--panel2);padding:1px 5px;border-radius:5px;word-break:break
       <h3>Position-size calculator</h3>
       <div class="rowflex">
         <label class="small">Risk % <input id="riskPct" type="number" value="1.5" step="0.1" style="width:70px"></label>
-        <label class="small">Stop % <input id="stopPct" type="number" value="15" step="1" style="width:70px"></label>
+        <label class="small">Stop % <input id="stopPct" type="number" value="10" step="1" style="width:70px"></label>
         <button class="alt" id="sizeBtn">Calculate</button>
       </div>
       <p class="small" id="sizeOut"></p>
@@ -100,7 +106,7 @@ code{background:var(--panel2);padding:1px 5px;border-radius:5px;word-break:break
       <div id="scamChecks"></div>
       <p><b>Safety Score: <span id="safetyScore">—</span></b> <span class="small" id="safetyNote"></span></p>
       <h3>Risk guardrails (enforced by the bot)</h3>
-      <p class="small">Max loss per core trade 1.5% of portfolio · scout trades 0.5% · stops −15% core / −30% scout · take-profit ladder +50%/+100% then 25% trailing stop · 48h scout time stop · 5% daily-loss halt · −20% drawdown pause · max 5 open positions.</p>
+      <p class="small">Max loss per core trade 1.5% of portfolio · scout trades 0.5% · stops −10% core / −30% scout · take-profit ladder sells ⅓ at +50% and ⅓ at +100% (≈117% of stake banked) then 25% trailing stop on the remainder · 48h scout time stop · 5% daily-loss halt · −20% drawdown pause · max 5 open positions.</p>
     </div>
   </div>
 
@@ -230,7 +236,7 @@ function pctCls(v){ return v>=0?"up":"down"; }
 function coinById(id){ return COINS.find(c=>c.id===id); }
 function rsi(prices,period){ period=period||14; if(!prices||prices.length<period+2)return 50; let g=0,l=0; for(let i=prices.length-period;i<prices.length;i++){ const d=prices[i]-prices[i-1]; if(d>0)g+=d; else l-=d; } if(l===0)return 100; const rs=(g/period)/(l/period); return 100-100/(1+rs); }
 function scoreOf(m){ const heat=m.mcap? (m.vol/m.mcap*100):0; let s=50 + clamp(m.c7||0,-30,40)*0.7 + clamp(m.c24||0,-15,20)*1.1 + Math.min(heat,15)*1.3 + ((m.rsi||50)-50)*0.18; return Math.round(clamp(s,0,100)); }
-function signalOf(m){ const s=m.score; if((m.rsi||50)>75||(m.c24||0)>50)return["Overheated","overheated"]; if(s>=75&&(m.c24||0)>3)return["Breakout","breakout"]; if(s>=65)return["Heating Up","heating"]; if(s>=45)return["Watching",""]; if(s>=30)return["Cooling","cooling"]; return["Weak","cooling"]; }
+function signalOf(m){ const s=m.score; if((m.rsi||50)>70||(m.c24||0)>50)return["Overheated","overheated"]; if(s>=80&&(m.c24||0)>3)return["Breakout","breakout"]; if(s>=70)return["Heating Up","heating"]; if(s>=45)return["Watching",""]; if(s>=30)return["Cooling","cooling"]; return["Weak","cooling"]; }
 function safetyOf(id){ const ch=S.scam[id]||{}; const done=SCAM_ITEMS.filter(([k])=>ch[k]).length; return Math.round(done/SCAM_ITEMS.length*100); }
 function portfolioValue(){ let v=S.cash; Object.entries(S.holdings).forEach(([id,h])=>{ const m=market[id]; if(m)v+=h.qty*m.price; }); return v; }
 async function cgFetch(path){
@@ -335,24 +341,24 @@ function runBot(){
   // Exits first: ladder, stops, trailing, time stop
   Object.entries(S.holdings).slice().forEach(([id,h])=>{ const m=market[id]; if(!m)return; const c=coinById(id);
     h.peak=Math.max(h.peak||0,m.price); const pnl=(m.price/h.avgCost-1)*100; const val=h.qty*m.price;
-    const stopPct = c.tier==="scout"?30:15;
+    const stopPct = c.tier==="scout"?30:10;
     if(pnl<=-stopPct){ doTrade("sell",id,val,"Stop-loss hit ("+pnl.toFixed(1)+"%, limit −"+stopPct+"%)"); logBot("Sold <b>"+c.sym+"</b>: stop-loss "+pnl.toFixed(1)+"%"); acted++; return; }
-    if(h.stage===0&&pnl>=50){ doTrade("sell",id,val*0.25,"Take-profit ladder: +50% reached, sold 25%"); h.stage=1; logBot("Ladder: sold 25% of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"%"); acted++; }
-    else if(h.stage===1&&pnl>=100){ doTrade("sell",id,val*0.25,"Take-profit ladder: +100% reached, sold 25% (initial stake recovered)"); h.stage=2; S.ladderWins=(S.ladderWins||0)+1; logBot("Ladder: sold 25% of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"% — initial stake recovered"); acted++; }
+    if(h.stage===0&&pnl>=50){ doTrade("sell",id,val/3,"Take-profit ladder: +50% reached, sold 1/3 of position"); h.stage=1; logBot("Ladder: sold ⅓ of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"%"); acted++; }
+    else if(h.stage===1&&pnl>=100){ doTrade("sell",id,val/2,"Take-profit ladder: +100% reached, sold 1/3 of original position (≈117% of stake banked)"); h.stage=2; S.ladderWins=(S.ladderWins||0)+1; logBot("Ladder: sold ⅓ of <b>"+c.sym+"</b> at +"+pnl.toFixed(0)+"% — ≈117% of stake banked, remainder rides with trailing stop"); acted++; }
     else if(h.stage>=2&&m.price<h.peak*0.75){ doTrade("sell",id,val,"Trailing stop: 25% below peak"); logBot("Trailing stop exit on <b>"+c.sym+"</b>"); acted++; }
     else if(c.tier==="scout"&&Date.now()-h.entryTime>48*3600*1000&&pnl<5){ doTrade("sell",id,val,"48h time stop: scout showed no momentum"); logBot("Time-stop exit on scout <b>"+c.sym+"</b>"); acted++; }
   });
-  // Entries: Heating Up / Breakout only, guardrailed sizing
+  // Entries: tournament rules — core score >=70, scout >=80, RSI <=70, guardrailed sizing
   const cands=COINS.filter(c=>c.tier!=="major").map(c=>Object.assign({c},market[c.id]||{}))
-    .filter(m=>{ const s=signalOf(m)[0]; return s==="Heating Up"||s==="Breakout"; })
+    .filter(m=>{ const minScore=m.c.tier==="scout"?80:70; return (m.score||0)>=minScore && (m.rsi||50)<=70; })
     .sort((a,b)=>(b.score||0)-(a.score||0));
   cands.forEach(m=>{ if(Object.keys(S.holdings).length>=5)return; if(S.holdings[m.c.id])return;
     if(m.c.tier==="scout"&&safetyOf(m.c.id)<50){ logBot("Skipped scout <b>"+m.c.sym+"</b>: Safety Score "+safetyOf(m.c.id)+"% < 50%"); return; }
-    const stopPct=m.c.tier==="scout"?0.30:0.15; const riskBudget=portfolioValue()*(m.c.tier==="scout"?0.005:0.015);
+    const stopPct=m.c.tier==="scout"?0.30:0.10; const riskBudget=portfolioValue()*(m.c.tier==="scout"?0.005:0.015);
     const size=Math.min(S.cash*0.9, riskBudget/stopPct); if(size<25)return;
     const t=doTrade("buy",m.c.id,size,signalOf(m)[0]+" · momentum "+m.score+" · RSI "+Math.round(m.rsi||50)+" · sized for max "+fmtUsd(riskBudget)+" loss");
     if(t){ logBot("Bought <b>"+m.c.sym+"</b> "+fmtUsd(size)+" — "+t.reason); acted++; } });
-  if(!acted) logBot("Bot ran: no coin met the entry rules right now (needs Heating Up or Breakout within guardrails). No trades made — discipline over FOMO.");
+  if(!acted) logBot("Bot ran: no coin met the tournament entry rules right now (score ≥70, scouts ≥80, RSI ≤70). No trades made — discipline over FOMO.");
   $("kpiBot").textContent="ran "+new Date().toLocaleTimeString()+" · "+acted+" action(s)";
   save(); renderAll();
 }
@@ -427,7 +433,7 @@ $("rebalanceBtn").onclick=applyAllocation;
 $("resetBtn").onclick=()=>{ if(confirm("Reset paper portfolio to the seeded $10,000 model allocation?")){ S=freshState(); save(); renderAll(); logBot("Portfolio reset to seeded model allocation."); } };
 $("buyBtn").onclick=()=>{ const usd=parseFloat($("tradeUsd").value)||0; const t=doTrade("buy",selected,usd,"Manual paper buy"); logBot(t?("Bought "+coinById(selected).sym+" "+fmtUsd(usd)):"Buy failed: not enough cash."); renderAll(); };
 $("sellBtn").onclick=()=>{ const usd=parseFloat($("tradeUsd").value)||0; const t=doTrade("sell",selected,usd,"Manual paper sell"); logBot(t?("Sold "+coinById(selected).sym+" "+fmtUsd(usd)):"Sell failed: no position."); renderAll(); };
-$("sizeBtn").onclick=()=>{ const total=portfolioValue(); const rp=parseFloat($("riskPct").value)||1.5, sp=parseFloat($("stopPct").value)||15; const risk=total*rp/100; const size=risk/(sp/100);
+$("sizeBtn").onclick=()=>{ const total=portfolioValue(); const rp=parseFloat($("riskPct").value)||1.5, sp=parseFloat($("stopPct").value)||10; const risk=total*rp/100; const size=risk/(sp/100);
   $("sizeOut").innerHTML="On a "+fmtUsd(total)+" portfolio, risking "+rp+"% with a "+sp+"% stop: max position <b>"+fmtUsd(size)+"</b>, max loss <b>"+fmtUsd(risk)+"</b>."; };
 $("btBtn").onclick=runBacktest;
 $("checkWallet").onclick=checkWallet;

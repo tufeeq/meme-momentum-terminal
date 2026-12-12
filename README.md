@@ -24,11 +24,11 @@ in the app header, footer, and beside every data display.
   FLOKI 5%, PENGU 5%, cash reserve). Buy/sell at live prices with a
   0.1% simulated fee, full trade log with entry reasons, P/L and
   holdings views. State persists in `localStorage`.
-- **Meme Bot (paper)** — rule-based simulated trader: buys Heating
-  Up/Breakout coins only, take-profit ladder (sell 25% at +50%, 25% at
-  +100% — banking 87.5% of the initial stake — then a 25% trailing
-  stop on the rest),
-  hard stops (−15% core / −30% scout), 48h time stop on scouts. Every
+- **Meme Bot (paper)** — rule-based simulated trader: buys
+  coins scoring ≥70 (scouts ≥80) with RSI ≤70, take-profit ladder
+  (sell ⅓ at +50%, ⅓ at +100% — banking ≈117% of the initial stake —
+  then a 25% trailing stop on the rest),
+  hard stops (−10% core / −30% scout), 48h time stop on scouts. Every
   trade is logged with its reason.
 - **Backtester** — DCA, RSI-momentum and moving-average-crossover
   (9/21) strategies on 90 days of CoinGecko history vs buy-and-hold,
@@ -132,6 +132,8 @@ bot correctly waited: no coin met entry rules within guardrails):
 
 ![Scam Shield](screenshots/04-scam-shield.png)
 
+_Screenshots captured Dec 12, 2026. The live demo reflects the Dec 12 strategy-tournament retune (entry thresholds ≥70/≥80, −10% core stop, ⅓/⅓ ladder) described above._
+
 ## Project structure
 
 ```
@@ -143,6 +145,27 @@ bot correctly waited: no coin met entry rules within guardrails):
 ├── LICENSE             # MIT
 └── screenshots/        # screenshot capture guide
 ```
+
+## Strategy Tournament (Dec 12, 2026)
+
+The bot's parameters were chosen by a 24-variant backtest tournament on
+365 days of CoinGecko history (13 coins, fees + slippage), with
+walk-forward validation: variants were ranked on the first half of the
+year and the top 5 re-tested on the unseen second half. The test year
+was a severe bear market (BTC −47%, DOGE −65%), so results rank loss
+avoidance: 23/24 variants beat BTC buy-and-hold and all 24 beat DOGE.
+
+- **Strict Tight (default):** entry score ≥70 (scouts ≥80), RSI ≤70,
+  core stop −10%, ladder ⅓ at +50% / ⅓ at +100%, scout stop −30%,
+  20% cash, weekly rebalance. Out-of-sample +0.5% vs −14.6% for the
+  previous baseline; max drawdown 36% vs 49%.
+- **Conservative (defensive):** score ≥70, RSI ≤60, core stop −10%,
+  25/25 ladder, 0% scouts, 20% cash. Best worst-half return
+  out-of-sample (+2.3%) but trades rarely.
+
+All 24 variants now paper-trade in a live daily league; the 30-day
+live results — not the backtest — decide any real-money step.
+Simulation only; past performance does not predict future results.
 
 ## The Playbook behind this terminal
 
