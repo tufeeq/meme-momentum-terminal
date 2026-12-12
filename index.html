@@ -126,12 +126,12 @@ code{background:var(--panel2);padding:1px 5px;border-radius:5px;word-break:break
 
   <div class="grid">
     <div class="card">
-      <h2>Solana Payout Wallet (read-only)</h2>
+      <h2>Solana Wallet Verifier (read-only)</h2>
       <p class="small">Public address only — this app never asks for a seed phrase or private key. Never enter one anywhere.</p>
-      <p><code id="walletAddr">EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs</code></p>
+      <p><input id="walletAddr" type="text" placeholder="Paste any Solana address to verify (read-only)" style="width:100%;min-width:260px" aria-label="Solana address"></p>
       <div class="rowflex">
         <button class="alt" id="copyWallet">Copy address</button>
-        <a href="https://solscan.io/account/EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs" target="_blank" rel="noopener"><button class="alt">View on Solscan</button></a>
+        <a id="solscanLink" href="https://solscan.io" target="_blank" rel="noopener"><button class="alt">View on Solscan</button></a>
         <button id="checkWallet">Verify on Solana</button>
       </div>
       <p class="small" id="walletOut">USDC mint (Circle): <code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code>. “Verify” reads SOL + USDC balances from public Solana RPC — read-only, no signing.</p>
@@ -164,7 +164,7 @@ const COINGECKO_API_KEY = "";
 const API = "https://api.coingecko.com/api/v3";
 const RPC = "https://api.mainnet-beta.solana.com";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const WALLET = "EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs";
+function walletAddr(){ return ($("walletAddr").value||"").trim(); }
 const FEE = 0.001, START_CASH = 10000;
 const COINS = [
  {id:"pepe",sym:"PEPE",name:"Pepe",tier:"core"},{id:"dogecoin",sym:"DOGE",name:"Dogecoin",tier:"core"},
@@ -411,6 +411,7 @@ async function rpcCall(method,params){
   if(!r.ok)throw new Error("RPC "+r.status); const j=await r.json(); if(j.error)throw new Error(j.error.message||"RPC error"); return j.result;
 }
 async function checkWallet(){
+  const WALLET=walletAddr(); if(!WALLET){ $("walletOut").textContent="Paste a Solana address above first — verification is read-only and never asks for keys."; return; } $("solscanLink").href="https://solscan.io/account/"+WALLET;
   $("walletOut").textContent="Querying Solana RPC (read-only)…";
   try{
     const bal=await rpcCall("getBalance",[WALLET]);
@@ -429,7 +430,7 @@ $("sizeBtn").onclick=()=>{ const total=portfolioValue(); const rp=parseFloat($("
   $("sizeOut").innerHTML="On a "+fmtUsd(total)+" portfolio, risking "+rp+"% with a "+sp+"% stop: max position <b>"+fmtUsd(size)+"</b>, max loss <b>"+fmtUsd(risk)+"</b>."; };
 $("btBtn").onclick=runBacktest;
 $("checkWallet").onclick=checkWallet;
-$("copyWallet").onclick=()=>{ if(navigator.clipboard)navigator.clipboard.writeText(WALLET); $("walletOut").textContent="Public address copied. Share only this address — never a seed phrase."; };
+$("copyWallet").onclick=()=>{ const WALLET=walletAddr(); if(!WALLET){ $("walletOut").textContent="Paste an address first."; return; } if(navigator.clipboard)navigator.clipboard.writeText(WALLET); $("walletOut").textContent="Public address copied. Share only this address — never a seed phrase."; };
 $("earnBtn").onclick=()=>{ const usd=parseFloat($("earnUsd").value)||0; const src=$("earnSrc").value.trim()||"Unspecified"; if(usd>0){ S.earnings.unshift({t:Date.now(),usd,src}); save(); renderEarnings(); } };
 loadMarket().then(loadChart);
 setInterval(loadMarket,60000);

@@ -54,7 +54,7 @@ Post 2: "Meme Momentum Terminal is live for Long Tail (Trading track). Momentum 
 
 **Tonight (Dec 12):**
 - [ ] Claim the free CoinGecko Analyst API key via the hackathon access form by **Dec 12, 23:59 UTC** (form linked on the listing page; needs your Earn profile/email). Key is private — never commit it, never paste it in chat.
-- [ ] Create/verify Superteam Earn account + talent profile; link Solana wallet `EAyhVPA17ziW8fzzsn2ZXMTzpfYECZGEhXJznhKvk5fs`.
+- [ ] Create/verify Superteam Earn account + talent profile; link Solana payout wallet (address kept private; shared only with sponsors at payout time).
 
 **Dec 13–14:**
 - [ ] Create the public GitHub repo and upload this package (see README setup).
