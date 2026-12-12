@@ -4,7 +4,7 @@ Track: **Trading & Financial Markets with CoinGecko Data**
 Listing: https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data/
 Deadline: **Dec 15, 2026, 23:59 UTC** (Dec 16, 02:59 Riyadh) · Results Dec 22, 2026
 
-Replace every `[INSERT …]` placeholder before submitting.
+All links filled Dec 12, 2026. X handle pending account creation; add before final submission if available.
 
 ---
 
@@ -16,7 +16,7 @@ Replace every `[INSERT …]` placeholder before submitting.
 
 **GitHub repo:** https://github.com/tufeeq/meme-momentum-terminal
 
-**Demo video:** [INSERT ≤3-min video link — YouTube/Loom/X, viewable by anyone with the link] · Video file ready for upload: `meme-momentum-terminal-demo.mp4` (narrated, captioned, under 3 minutes; captured Dec 12, 2026 with live CoinGecko data)
+**Demo video:** https://youtu.be/OnsEbVS5MfE (2:04, unlisted, narrated + captioned; captured Dec 12, 2026 with live CoinGecko data)
 
 **How is CoinGecko API used?**
 CoinGecko API is the data core of the product. The terminal pulls live prices, 24h/7d changes, market caps, volumes and sparklines for the meme universe (DOGE, SHIB, PEPE, BONK, WIF, FLOKI, PENGU, POPCAT, BOME, MEW) from CoinGecko's `/coins/markets` endpoint, refreshed every 60 seconds, and historical series from `/coins/{id}/market_chart` for the charting and backtest engines. Every number on screen — momentum scores, backtest equity curves, position sizing — is computed from CoinGecko data, and CoinGecko attribution is shown in the header, footer, leaderboard, coin detail and chart captions. Momentum scores, safety scores and simulated trading decisions are computed by the app, are not CoinGecko fields, and are labeled as such in the UI. If the public API rate-limits, the app falls back to a clearly labeled stale snapshot so the demo never breaks.
